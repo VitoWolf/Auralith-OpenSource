@@ -30,10 +30,9 @@ Music players, system audio tools and headphone utilities often require separate
 - [Contribution guide](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
 - [Publication checklist](docs/PUBLICATION-CHECKLIST.md)
+- [Source publication review](docs/SOURCE-PUBLICATION-REVIEW.md)
 
 The combined OpenTune-based application is GPL-3.0-only; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Third-party components retain their applicable licenses and notices. Only use authorized audio sources. Do not distribute binaries before verifying corresponding source, dependency licenses and release readiness.
-
-## Windows build reference
 
 ## Build on Windows
 
