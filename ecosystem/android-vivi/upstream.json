@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/vivizzz007/vivi-music.git",
+  "commit": "f2637c362391a732e11db148bbd1e0f34cd157f4",
+  "license": "GPL-3.0",
+  "package": "com.auralith.vivi",
+  "upstreamVersion": "7.0.4",
+  "variant": "universalFossDebug"
+}

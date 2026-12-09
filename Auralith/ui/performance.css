@@ -1,0 +1,36 @@
+/* Reuse small prefiltered album textures instead of full-window blur surfaces. */
+body #back[data-preblurred="true"],body:not(.cinema) #back[data-preblurred="true"],body .cin-bg[data-preblurred="true"]{filter:brightness(.46) saturate(1.35);transform:none;transition:opacity .3s}
+body.quiet #back[data-preblurred="true"]{filter:brightness(.3)}
+body.mono #back[data-preblurred="true"]{filter:brightness(.4) grayscale(1)}
+body.lyrics[data-lyric-bg="cover"] #back[data-preblurred="true"]{background-image:var(--original-art)!important;filter:blur(8px) brightness(.26);transform:scale(1.1)}
+.ambient-orb{filter:none;background:radial-gradient(closest-side,var(--music-color),transparent);animation-play-state:paused}
+.ambient-orb:nth-child(2){background:radial-gradient(closest-side,#6b6bd3,transparent)}
+body.playing:is(.aura,.home,.vinyl,.cd,.clock) .ambient-orb{animation-play-state:running}
+body[data-perf="ultra"].playing .ambient-orb{animation-play-state:running}
+body:not(.playing) .aura-orbit::before,body:not(.playing) .aura-orbit::after,body:not(.playing) .cin-halo{animation-play-state:paused}
+body:not([data-perf="ultra"]) .transport{backdrop-filter:none;background:linear-gradient(145deg,#ffffff17,#141929a0)}
+#glow{box-shadow:none!important;background:radial-gradient(ellipse at center,transparent 58%,color-mix(in srgb,var(--music-color) 45%,transparent) 100%);opacity:var(--beat-opacity,0);transition:opacity .12s linear}
+body[data-perf="lite"] #glow,body.gaming #glow,body.autogame #glow{opacity:0!important}
+body[data-perf="lite"] .ambient-orb,body.autogame .ambient-orb{animation:none!important}
+body:not([data-perf="ultra"]) #spectrum{filter:none}
+
+body.cinema .ambient-orb{animation-play-state:paused!important}body.cinema #back,body.cinema .auralith-ambient,body.cinema #glow{visibility:hidden}
+
+/* Full-window compositing: use the already filtered texture, never blur the entire viewport.
+   Keep the cover-specific lyric view and monochrome mode, and retain Ultra visual effects. */
+body:not([data-perf="ultra"]) #back,body:not([data-perf="ultra"]) #back[data-preblurred="true"],body:not([data-perf="ultra"]) .cin-bg,body:not([data-perf="ultra"]) .cin-bg[data-preblurred="true"]{filter:none;transform:none;transition:none;background-color:#777;background-blend-mode:multiply}
+body:not([data-perf="ultra"]) #back:not([data-preblurred="true"]),body:not([data-perf="ultra"]) .cin-bg:not([data-preblurred="true"]){background-image:radial-gradient(ellipse at 75% 20%,color-mix(in srgb,var(--music-color) 45%,#161622),#11111b 75%);background-blend-mode:normal}
+body:not([data-perf="ultra"]).quiet #back{opacity:.33}
+body:not([data-perf="ultra"]).mono #back{filter:grayscale(1)}
+body:not([data-perf="ultra"]).lyrics[data-lyric-bg="cover"] #back[data-preblurred="true"]{background-image:var(--original-art)!important;filter:none;background-color:#555;background-blend-mode:multiply;transform:none}
+body:not([data-perf="ultra"]) #record{filter:none;box-shadow:0 12px 30px #0005}
+body:not([data-perf="ultra"]) .cin-card,body:not([data-perf="ultra"]) .cin-actions button,body:not([data-perf="ultra"]) .cin-footer button{backdrop-filter:none}
+body:not([data-perf="ultra"]) .ambient-orb{animation:none}
+body:not([data-perf="ultra"]) .aura-orbit::before,body:not([data-perf="ultra"]) .aura-orbit::after,body:not([data-perf="ultra"]) .cin-halo{box-shadow:0 0 12px color-mix(in srgb,var(--music-color) 25%,transparent);animation:none}
+body:not([data-perf="ultra"]) #glow{background:none;opacity:1;transition:none}
+body:not([data-perf="ultra"]) #glow::before,body:not([data-perf="ultra"]) #glow::after{content:'';position:absolute;left:0;right:0;height:18px;pointer-events:none;opacity:var(--beat-opacity,0);background:linear-gradient(to bottom,var(--music-color),transparent)}
+body:not([data-perf="ultra"]) #glow::before{top:0}
+body:not([data-perf="ultra"]) #glow::after{bottom:0;transform:rotate(180deg)}
+body[data-perf="lite"] #glow,body.gaming #glow,body.autogame #glow{visibility:hidden!important}
+.ot-track,.ot-card{content-visibility:auto;contain-intrinsic-size:auto 70px}
+.ot-card{contain-intrinsic-size:auto 160px}

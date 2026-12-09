@@ -1,0 +1,73 @@
+name: Auralith native mobile preview
+on:
+  workflow_dispatch:
+  push:
+    branches: ['development/0.2.0']
+    paths: ['ecosystem/android/**','ecosystem/ios/**','ecosystem/catalog/**','ecosystem/release/**','.github/workflows/signature-mobile.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: auralith-signature-android
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Build native APK
+        working-directory: ecosystem/android
+        run: gradle :app:assembleDebug --no-daemon
+      - name: Enable KVM for Android emulator
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mobile-validation]') || contains(github.event.head_commit.message, '[android-smoke]')
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Native Android audio smoke test before artifact
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mobile-validation]') || contains(github.event.head_commit.message, '[android-smoke]')
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: cd ecosystem/android && gradle :app:connectedDebugAndroidTest --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mobile-validation]')
+        with:
+          name: Auralith-Android-native-preview
+          path: ecosystem/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+  ios:
+    runs-on: macos-latest
+    concurrency:
+      group: auralith-signature-ios
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Build unsigned native iOS and watchOS simulator apps
+        working-directory: ecosystem/ios
+        run: |
+          xcodegen generate
+          xcodebuild -project AuralithMobile.xcodeproj -scheme AuralithMobile -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project AuralithMobile.xcodeproj -scheme AuralithWatch -destination 'generic/platform=watchOS Simulator' -configuration Debug -derivedDataPath watch-build CODE_SIGNING_ALLOWED=NO build
+      - name: Package unsigned iOS simulator for internal validation
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mobile-validation]')
+        working-directory: ecosystem/ios
+        run: ditto -c -k --sequesterRsrc --keepParent build/Build/Products/Debug-iphonesimulator/AuralithMobile.app Auralith-iOS-simulator.zip
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[mobile-validation]')
+        with:
+          name: Auralith-iOS-native-simulator-preview
+          path: ecosystem/ios/Auralith-iOS-simulator.zip
+          if-no-files-found: error
+          retention-days: 14

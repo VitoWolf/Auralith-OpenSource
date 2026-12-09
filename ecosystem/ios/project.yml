@@ -1,0 +1,57 @@
+name: AuralithMobile
+options:
+  bundleIdPrefix: com.auralith
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+targets:
+  AuralithMobile:
+    type: application
+    platform: iOS
+    sources: [Sources, Shared]
+    dependencies:
+      - target: AuralithLiveWidget
+        embed: true
+      - target: AuralithWatch
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.auralith.mobile.preview
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: Info.plist
+        CODE_SIGN_ENTITLEMENTS: AuralithApp.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+  AuralithLiveWidget:
+    type: app-extension
+    platform: iOS
+    sources: [LiveWidget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.auralith.mobile.preview.live
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: LiveWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: LiveWidget/AuralithWidget.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+  AuralithWatch:
+    type: application
+    platform: watchOS
+    sources: [Watch]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.auralith.mobile.preview.watch
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_WKApplication: YES
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.auralith.mobile.preview
+        INFOPLIST_KEY_CFBundleDisplayName: Auralith
+        TARGETED_DEVICE_FAMILY: "4"

@@ -1,0 +1,82 @@
+name: Auralith ViVi source-based edition
+on:
+  push:
+    branches: ['development/0.2.0']
+    paths: ['ecosystem/android-vivi/**','.github/workflows/signature-vivi.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: auralith-vivi
+  cancel-in-progress: false
+jobs:
+  vivi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;27.0.12077973
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Fetch exact ViVi source and apply Auralith overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init vivi-build
+          git -C vivi-build remote add origin https://github.com/vivizzz007/vivi-music.git
+          git -C vivi-build fetch --depth 1 origin f2637c362391a732e11db148bbd1e0f34cd157f4
+          git -C vivi-build checkout --detach FETCH_HEAD
+          python3 ecosystem/android-vivi/prepare.py vivi-build
+          mkdir vivi-qa
+          printf '%s\n' "$GITHUB_SHA" > vivi-qa/COMMIT.txt
+          tar -czf vivi-qa/Auralith-ViVi-Source.tar.gz --exclude=.git --exclude=.github -C vivi-build .
+      - name: Compile real ViVi Compose application
+        working-directory: vivi-build
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleUniversalFossDebug --no-configuration-cache --console=plain --warning-mode summary --max-workers=2
+      - name: Retain exact APK and free disposable build files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find vivi-build/app/build/outputs/apk -type f -name '*.apk')
+          test "${#apks[@]}" = 1
+          cp "${apks[0]}" vivi-qa/Auralith-ViVi.apk
+          (cd vivi-qa && sha256sum Auralith-ViVi.apk > APK-SHA256.txt)
+          (cd vivi-build && ./gradlew --stop) || true
+          rm -rf vivi-build "$HOME/.gradle/caches" "$HOME/.gradle/wrapper/dists"
+          rm -rf "$ANDROID_HOME/ndk/27.0.12077973" "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+          df -h "$HOME"
+          test "$(df --output=avail -k "$HOME" | tail -1)" -gt 12582912
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Launch actual APK at phone and tablet sizes
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          disk-size: 2048M
+          emulator-boot-timeout: 180
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 2048 -feature -Vulkan
+          script: bash ecosystem/android-vivi/smoke.sh
+      - name: Archive verified launch candidate, screenshots and corresponding source
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node ecosystem/distribution/private-draft.cjs vivi vivi-qa

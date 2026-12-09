@@ -1,0 +1,57 @@
+const fs=require('fs');
+const vm=require('vm');
+const assert=require('assert');
+const source=fs.readFileSync('Auralith/ui/opentune.js','utf8');
+new vm.Script(source);
+assert(source.includes("send('opentune'"));
+assert(source.includes("YouTube Music"));
+assert(source.includes("Audio Studio"));
+assert(source.includes("lyricsResult"));
+assert(source.includes("item.albumId"), 'Track rows must expose a direct save-album action');
+assert(source.includes("item.kind==='album'"), 'Only album collections may be saved as albums');
+assert(source.includes("auralithSavedAlbums"), 'Saved albums must persist in the local library');
+assert(source.includes("Album salvati"), 'Library must render saved albums');
+assert(!source.includes("img.referrerPolicy='no-referrer'"), 'Artwork requests must not force a no-referrer policy');
+assert(!source.includes("Audius"));
+assert(!source.includes("Jamendo"));
+const css=fs.readFileSync('Auralith/ui/opentune.css','utf8');
+assert(css.includes('body.hub'));
+const html=fs.readFileSync('Auralith/ui/index.html','utf8');
+assert(html.includes('opentune.js'));
+assert(!html.includes('catalog.js'));
+console.log('PASS OpenTune Music Hub assets and command contract');
+
+const native=fs.readFileSync('Auralith/OpenTuneBridge.cs','utf8');
+const engine=fs.readFileSync('Auralith/engine/AuralithBridge.kt','utf8');
+const hist=fs.readFileSync('Auralith/AuralithNative.cs','utf8');
+assert(native.includes('openTuneArtworkKey!=artworkKey'));
+assert(native.includes('openTuneLyrics'));
+assert(hist.includes('ProviderId')&&hist.includes('MergeOpenTuneHistory'));
+assert(engine.includes('"playHistory"')&&engine.includes('"audioQuality"'));
+assert(source.includes('qualityPreference')&&source.includes('Array.isArray(d.queue)'));
+for(const file of ['app.js','auralith.js','alpha.js'])new vm.Script(fs.readFileSync('Auralith/ui/'+file,'utf8'));
+
+const store=new Map();
+const sandbox={localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},window:{chrome:{webview:{addEventListener(){}}}},document:{createElement(){return {className:'',append(){},setAttribute(){},addEventListener(){},classList:{add(){},toggle(){}}}}},$:()=>null,send(){},setMode(){},mode:'home',media:{},console};
+vm.createContext(sandbox);
+const harness=source.replace(/\}\)\(\);\s*$/,'globalThis.albumTest={toggleSavedAlbum,getSaved:()=>savedAlbums,art};})();');
+new vm.Script(harness).runInContext(sandbox);
+assert.strictEqual(sandbox.albumTest.toggleSavedAlbum({albumId:'album-a',id:'track-a',album:'Album',artist:'Artist'}),true);
+assert.strictEqual(JSON.parse(store.get('auralithSavedAlbums'))[0].browseId,'album-a');
+assert.strictEqual(sandbox.albumTest.toggleSavedAlbum({browseId:'album-a'}),false);
+assert.strictEqual(JSON.parse(store.get('auralithSavedAlbums')).length,0);
+console.log('PASS album persistence and toggle behavior');
+
+const keyboardSource=fs.readFileSync('Auralith/ui/premium.js','utf8');
+const kb=keyboardSource.slice(keyboardSource.indexOf('function auralithShortcut'),keyboardSource.indexOf("document.addEventListener('keydown'"));
+const kbContext={};vm.createContext(kbContext);new vm.Script(kb).runInContext(kbContext);
+const event=(key,ctrlKey=false,shiftKey=false)=>({key,ctrlKey,shiftKey,target:{closest:()=>false}});
+assert.strictEqual(kbContext.auralithShortcut(event('f')),null);
+assert.strictEqual(kbContext.auralithShortcut(event('f',true,true)),'focus');
+assert.strictEqual(kbContext.auralithShortcut(event('m')),null);
+assert.strictEqual(kbContext.auralithShortcut({...event('i',true,true),target:{closest:()=>true}}),null);
+assert(engine.includes('known?.thumbnailUrl')&&source.includes('collectionRequest(item)'));
+assert(engine.includes('line.wordSynced && line.words.isNotEmpty()'));
+console.log('PASS safe keyboard shortcuts and collection artwork contract');
+
+assert(source.includes('auralithOpenLibrary')&&source.includes('Artisti seguiti')&&source.includes('renderLocalLibrary'));new vm.Script(fs.readFileSync('Auralith/ui/foundation.js','utf8'));console.log('PASS Foundation syntax and unified library guardrails');

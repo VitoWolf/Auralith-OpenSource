@@ -1,0 +1,13 @@
+/* Only pointer hit targets; no visible margins, borders or shadows. */
+#full-resize-layer{position:fixed;inset:0;z-index:2147483647;pointer-events:none;background:transparent}
+#full-resize-layer[hidden],body.cinema #full-resize-layer,body.island #full-resize-layer{display:none!important}
+.full-resize-target{position:absolute;background:transparent;border:0;pointer-events:auto;touch-action:none;user-select:none;box-shadow:none}
+.resize-left,.resize-right{top:15px;bottom:15px;width:7px;cursor:ew-resize}
+.resize-left{left:0}.resize-right{right:0}
+.resize-top,.resize-bottom{left:15px;right:15px;height:7px;cursor:ns-resize}
+.resize-top{top:0}.resize-bottom{bottom:0}
+.resize-top-left,.resize-top-right,.resize-bottom-left,.resize-bottom-right{width:15px;height:15px}
+.resize-top-left{left:0;top:0;cursor:nwse-resize}
+.resize-top-right{right:0;top:0;cursor:nesw-resize}
+.resize-bottom-left{left:0;bottom:0;cursor:nesw-resize}
+.resize-bottom-right{right:0;bottom:0;cursor:nwse-resize}

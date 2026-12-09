@@ -1,0 +1,15 @@
+# Auralith ViVi edition — isolated migration
+
+The supplied ZIP's commit comment matches upstream f2637c362391a732e11db148bbd1e0f34cd157f4. ViVi's original Compose UI (HomeScreen, Player, AppleMiniPlayer, navigation, themes, lyrics, library and settings) is the base, not an imitation of the previous native dashboard. Preserve GPL-3.0 attribution and modified source. No upstream APK is repackaged. A new debug application ID installs independently of the working Alpha 14 and upstream ViVi. Existing Auralith Android source and Windows stable stay unchanged.
+
+The overlay is deliberately narrow: Auralith branding and Connect using ViVi's real MediaSession, private listening gate using PauseListenHistoryKey, no bundled Last.fm keys or upstream updater. ViVi upstream modules are retained; service/account compatibility, catalog playback, offline authorization, Handoff, full Auralith feature parity, physical acceptance, production signing and update host are not yet verified. No new extraction/bypass mechanism is introduced. Use only authorized music and downloads.
+
+Workflow clones the exact public commit, applies prepare.py, builds the universal FOSS debug APK, installs and launches it in phone and tablet configurations, verifies foreground activity and captures real screenshots. It archives the APK, screenshots, full corresponding modified source tarball, commit and SHA-256 only if the launch gates pass. Launch checks do not prove all functionality. The build remains an unpublished private draft.
+
+## Dynamic Island (vivi.2)
+
+Optional Android application overlay, disabled by default, using user-granted SYSTEM_ALERT_WINDOW only. Settings offers native/system media controls (no overlay), top centered overlay, and lower offset for devices with a native pill. It is owned by ViVi's existing music service, follows the current session player, and shows real title/artist, artwork when present in media metadata, play/pause, expandable previous/next, open app, progress and disable. It hides when Auralith is foreground, screen is off/locked, playback stops/pauses, privacy is enabled, permission is revoked, or the service is destroyed. No accessibility, notification reading, app monitoring or microphone permission is added. No claim to control proprietary OEM native pills: their system media integration is firmware dependent. iOS Dynamic Island requires ActivityKit Live Activities and is separate from this APK. Requires actual physical and emulator validation.
+
+## Free local Windows build
+
+Use Git, Python 3 and Temurin JDK 21; run `powershell -NoProfile -ExecutionPolicy Bypass -File ecosystem/android-vivi/build-local.ps1` from a checkout. The script downloads checksum-verified official SDK command-line tools if missing, prompts for SDK license acceptance, installs SDK 37/build-tools/NDK and builds the pinned source with the Auralith overlay. It keeps Gradle caches and logs, uses the PC's normal debug signing key, and saves an APK and SHA-256 locally. No CI, hosted minutes, upload or spending-limit changes. A successful build is not physical validation. Do not share signing keys or credentials in logs.

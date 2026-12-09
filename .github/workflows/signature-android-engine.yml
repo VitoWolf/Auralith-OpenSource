@@ -1,0 +1,146 @@
+name: Auralith Android integrated engine
+on:
+  workflow_dispatch:
+  push:
+    branches: ['development/0.2.0']
+    paths: ['ecosystem/android/**','ecosystem/release/**','.github/workflows/signature-android-engine.yml','third_party/opentune']
+permissions:
+  contents: read
+concurrency:
+  group: auralith-android-engine
+  cancel-in-progress: false
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;36.0.0 ndk;27.2.12479018 cmake;3.22.1
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Integrate pinned native engine in disposable build checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=third_party/opentune
+          test "$(git -C "$root" rev-parse HEAD)" = "6d47e23f1306b5499fbf207ba4981615d8d92248"
+          test ! -e "$root/auralith-signature"
+          cp -R ecosystem/android/app "$root/auralith-signature"
+          target="$root/core/src/main/java/com/opentune/playback/AuralithSongSources.kt"
+          test ! -e "$target"
+          cp ecosystem/android/engine/AuralithSongSources.kt "$target"
+          printf '\ninclude(":auralith-signature")\n' >> "$root/settings.gradle.kts"
+          chmod +x "$root/gradlew"
+      - name: Build Auralith with original native core (internal candidate only)
+        working-directory: third_party/opentune
+        run: ./gradlew :auralith-signature:assembleDebug :auralith-signature:assembleDebugAndroidTest -PauralithEngine=true -PauralithBrand="$GITHUB_WORKSPACE/Auralith/ui/auralith.png" --no-daemon
+      - name: Collect exact compiled APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          root=third_party/opentune/auralith-signature/build/outputs/apk
+          mkdir -p engine-qa
+          mapfile -t app < <(find "$root/debug" -maxdepth 1 -name '*.apk' -type f)
+          mapfile -t tests < <(find "$root/androidTest/debug" -maxdepth 1 -name '*.apk' -type f)
+          test "${#app[@]}" = 1
+          test "${#tests[@]}" = 1
+          cp "${app[0]}" engine-qa/Auralith-Android-Integrated.apk
+          cp "${tests[0]}" engine-qa/instrumentation.apk
+          printf '%s\n' "$GITHUB_SHA" > engine-qa/COMMIT.txt
+          (cd engine-qa && sha256sum Auralith-Android-Integrated.apk instrumentation.apk > SHA256SUMS)
+      - name: Free build-only disk space before emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd engine-qa && sha256sum -c SHA256SUMS)
+          # Only delete reproducible build products on this disposable CI runner.
+          # The exact APKs have already been copied outside the Gradle checkout.
+          ./third_party/opentune/gradlew --stop || true
+          rm -rf third_party/opentune/core/build third_party/opentune/auralith-signature/build
+          rm -rf "$HOME/.gradle/caches" "$HOME/.gradle/wrapper/dists"
+          rm -rf "$ANDROID_HOME/ndk/27.2.12479018" "$ANDROID_HOME/cmake/3.22.1" "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+          df -h "$HOME"
+          test "$(df --output=avail -k "$HOME" | tail -1)" -gt 12582912
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test identical compiled APK locally and over live network
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          disk-size: 2048M
+          emulator-boot-timeout: 180
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 2048 -feature -Vulkan
+          script: bash ecosystem/android/engine/validate-emulator.sh
+      - name: Record test evidence in job summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Auralith Android integrated validation"
+            echo "Commit: $GITHUB_SHA"
+            for report in instrumentation.txt network-report.txt phone-layout.txt; do
+              echo ""
+              echo "### $report"
+              if test -f "engine-qa/$report"; then
+                grep -E '^OK \(|^FAILURES!!!|^INSTRUMENTATION_CODE:|^Tests run:' "engine-qa/$report" || true
+              else
+                echo "Not executed"
+              fi
+            done
+            echo ""
+            if test -f engine-qa/SHA256SUMS; then
+              echo 'APK SHA-256:'
+              cat engine-qa/SHA256SUMS
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Prepare single verified package
+        if: success()
+        run: |
+          cd engine-qa
+          sha256sum -c SHA256SUMS
+          sha256sum Auralith-Android-Integrated.apk > APK-SHA256.txt
+      - name: Archive tested Android APK in unpublished private draft
+        if: success() && contains(github.event.head_commit.message, '[android-draft]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node ecosystem/distribution/private-draft.cjs android engine-qa
+      - name: Retain verified candidate when storage is available
+        if: success() && !contains(github.event.head_commit.message, '[android-draft]') && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[android-validation]'))
+        id: retain
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: Auralith-Android-Integrated-Network-Tested
+          path: |
+            engine-qa/Auralith-Android-Integrated.apk
+            engine-qa/COMMIT.txt
+            engine-qa/APK-SHA256.txt
+            engine-qa/instrumentation.txt
+            engine-qa/network-report.txt
+            engine-qa/phone-layout.txt
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
+      - name: Explicitly report missing download
+        if: steps.retain.outcome == 'failure'
+        run: |
+          echo "::warning::Tests passed, but GitHub could not retain the APK. No new download is available."
+          echo "APK upload failed: no new download available. The test results remain valid." >> "$GITHUB_STEP_SUMMARY"

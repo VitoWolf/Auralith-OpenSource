@@ -1,0 +1,87 @@
+{
+  "format": "auralith-release-evidence-v1",
+  "commit": null,
+  "ci": {
+    "foundation": null,
+    "windows": null,
+    "android": null,
+    "androidIntegrated": null,
+    "ios": null,
+    "macos": null,
+    "linux": null
+  },
+  "gates": [
+    {
+      "id": "windows-physical",
+      "description": "Windows physical install, upgrade, rollback and playback / audio hardware acceptance",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "desktop-physical",
+      "description": "macOS and Linux independent player, package installation, playback codecs, hardware controls, security, dependency lock and performance acceptance",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "android-physical",
+      "description": "Android signed install, playback, widget, privacy and two-device Handoff acceptance",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "apple-physical",
+      "description": "Signed iPhone, Watch and Live Activity/Home Widget verification, App Group provisioning",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "cloud-live",
+      "description": "Live HTTPS Connect host, backups, account isolation and remote network tests",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "mobile-catalog",
+      "description": "Authorized independent commercial catalog integration on Android and iOS, including provider authorization",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "handoff",
+      "description": "Full supported catalog identity resolution, queue and position transfer with destination acknowledgement",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "update-channel",
+      "description": "Provisioned trusted public key, signed manifest, tested immutable package distribution and rollback",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "performance",
+      "description": "Measured CPU, GPU, memory and mobile energy against acceptance targets",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "security",
+      "description": "Distribution signing, provider licensing, privacy, production security and recovery review",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "engine-archive",
+      "description": "Permanent verified reusable engine distribution, matching licensed source and notices",
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "id": "release-approval",
+      "description": "User acceptance of the exact final commit and distribution artifacts",
+      "status": "pending",
+      "evidence": ""
+    }
+  ]
+}

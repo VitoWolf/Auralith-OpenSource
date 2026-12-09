@@ -1,0 +1,450 @@
+[
+  {
+    "id": 1,
+    "name": "Auralith Intelligence",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion."
+  },
+  {
+    "id": 2,
+    "name": "Smart Radio",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Explicit controls for existing OpenTune autoplay/continuation; related catalog quality and playback need device tests."
+  },
+  {
+    "id": 3,
+    "name": "Smart Shuffle",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion."
+  },
+  {
+    "id": 4,
+    "name": "Taste DNA",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion."
+  },
+  {
+    "id": 5,
+    "name": "Daily Mix",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion."
+  },
+  {
+    "id": 6,
+    "name": "Discovery Weekly",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Weekly-seeded mix of available catalog tracks absent from local history; not a frozen weekly catalog snapshot."
+  },
+  {
+    "id": 7,
+    "name": "Mood Mix",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Mood-specific catalog queries; not BPM or emotion classification."
+  },
+  {
+    "id": 8,
+    "name": "Smart Skip",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Explicit exclusions and conservative learning from confirmed early skips initiated through Windows Next, local opt-out/reset; no tracking of automatic transitions or pause."
+  },
+  {
+    "id": 9,
+    "name": "New Releases",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Recent album candidates for top artists, requiring explicit catalog artist/year; not precise release-date feed or notifications."
+  },
+  {
+    "id": 10,
+    "name": "Artisti simili",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Artists with actual artist IDs observed in related mix tracks; co-occurrence, not a provider similarity score."
+  },
+  {
+    "id": 11,
+    "name": "Adaptive Liquid Glass 2.0",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Optional stronger artwork-tinted glass treatment, no full-window blur; visual QA pending."
+  },
+  {
+    "id": 12,
+    "name": "Animated Artwork",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Existing user-provided Motion Canvas extended to new Home cover; no provider animated artwork feed."
+  },
+  {
+    "id": 13,
+    "name": "Living Background",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Desktop experience initial slice; device/performance validation pending."
+  },
+  {
+    "id": 14,
+    "name": "Aurora Mode",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Desktop experience initial slice; device/performance validation pending."
+  },
+  {
+    "id": 15,
+    "name": "Smooth Track Transition",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Optional artwork fade on track identity change with reduced-motion and gaming guards; no audio transition implied."
+  },
+  {
+    "id": 16,
+    "name": "Adaptive Typography",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "High-contrast typography mode with responsive title sizes; no automatic contrast measurement."
+  },
+  {
+    "id": 17,
+    "name": "Custom Dashboard",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Reorder and hide Home sections, optional live lyrics, restore defaults."
+  },
+  {
+    "id": 18,
+    "name": "Smart Sidebar",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Reorder main Music navigation within existing group, preserve all routes and collapse behavior."
+  },
+  {
+    "id": 19,
+    "name": "OLED Black Edition",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Desktop experience initial slice; device/performance validation pending."
+  },
+  {
+    "id": 20,
+    "name": "Cover Focus",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Session-only Home cover-focused layout, preserves transport and exit control."
+  },
+  {
+    "id": 21,
+    "name": "Command Center",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion."
+  },
+  {
+    "id": 22,
+    "name": "Smart Resume 2.0",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Native mobile local queue/session restored paused with position, shuffle/repeat. Windows streaming checkpoints now save up to 20 exact queue IDs and index, resolve each through existing engine search on explicit resume and restore the saved position; fallback to the single saved recording if the full queue cannot be resolved. Shuffle/repeat restoration and real provider tests pending."
+  },
+  {
+    "id": 23,
+    "name": "Smart Recovery",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Detect unexpected engine exit with recent validated session; explicit retry of exact recording, paused on restart; no autonomous playback after crash."
+  },
+  {
+    "id": 24,
+    "name": "Audio Device Memory",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Explicit save and restore of current Windows endpoint volume/mute."
+  },
+  {
+    "id": 25,
+    "name": "Smart Pause",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Opt-in desktop pause on disappearance of previous default output; hardware testing pending."
+  },
+  {
+    "id": 26,
+    "name": "Sleep Timer",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Native mobile sleep timers and existing Windows timer; device lifecycle validation pending."
+  },
+  {
+    "id": 27,
+    "name": "Smart Gaming Mode",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Desktop experience initial slice; device/performance validation pending."
+  },
+  {
+    "id": 28,
+    "name": "Network Recovery",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Detect engine playback error/disconnect; manual retry from saved position, max three attempts per incident, no automatic substitution; mobile and full queue recovery pending."
+  },
+  {
+    "id": 29,
+    "name": "Undo System",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Native local queue one-step undo for move, remove and clear; 60 seconds, invalidated on playback or queue change. Streaming undo pending."
+  },
+  {
+    "id": 30,
+    "name": "Backup & Restore",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Appearance/performance preferences backup; provider library and full restoration pending."
+  },
+  {
+    "id": 31,
+    "name": "Adaptive EQ",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Local metadata-based conservative EQ profiles, manual EQ remains available; streaming adaptive DSP pending."
+  },
+  {
+    "id": 32,
+    "name": "Volume Normalization",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Existing local RMS normalization plus opt-in automatic bounded analysis; not LUFS."
+  },
+  {
+    "id": 33,
+    "name": "Crossfade 2.0",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Existing equal-power local crossfade, speed-aware trigger; gapless and streaming transitions pending."
+  },
+  {
+    "id": 34,
+    "name": "Gapless Playback",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Opt-in same-output sample chaining for preloaded compatible consecutive local tracks; same rate/channels, shared output, no DSP, shuffle, repeat or crossfade. Synthetic sample-boundary test; physical audio continuity and streaming gapless pending."
+  },
+  {
+    "id": 35,
+    "name": "Smart Loudness",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Automatic RMS analysis, attenuation-only and bounded workload; not acoustic SPL or LUFS."
+  },
+  {
+    "id": 36,
+    "name": "Night Mode",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Visual night profile only; dynamic-range audio processing pending."
+  },
+  {
+    "id": 37,
+    "name": "Audio Inspector",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Existing local signal metadata and explicit streaming quality panel; hardware/codec details limited to values exposed by engine."
+  },
+  {
+    "id": 38,
+    "name": "Device Profiles",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Named profiles plus per-endpoint volume memory; per-device DSP pending."
+  },
+  {
+    "id": 39,
+    "name": "Hearing Protection",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Opt-in digital player-volume ceiling for Windows local playback, not calibrated SPL or streaming/device cap."
+  },
+  {
+    "id": 40,
+    "name": "Audio Diagnostics",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Native output diagnostics export, shared Windows mix format, provider and volume; no acoustic calibration."
+  },
+  {
+    "id": 41,
+    "name": "Auralith Moments",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Seven-day real listening-start/resume event summary, distinct recordings and top artists/tracks; no fabricated durations."
+  },
+  {
+    "id": 42,
+    "name": "Auralith Time Machine",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Real local listening-start/resume event journal from this version, 180-day/5000-event bounds, month browsing, history clear integration, no invented backfill."
+  },
+  {
+    "id": 43,
+    "name": "Lyrics Translation",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Synchronized secondary LRC import and editing, user-provided translation; automatic translation not implemented."
+  },
+  {
+    "id": 44,
+    "name": "Lyrics Studio",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Native local timestamp editor with current-position capture, existing secondary LRC import, sorted LRC export and safe track-bound save; share image pending."
+  },
+  {
+    "id": 45,
+    "name": "Listening Together",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Account-scoped opt-in desktop group session with matching already-loaded recording, approximate pause/play/seek synchronization and expiry. No audio redistribution, independent catalog lookup or cross-account room yet."
+  },
+  {
+    "id": 46,
+    "name": "Remote Control",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion."
+  },
+  {
+    "id": 47,
+    "name": "Auralith Connect",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion."
+  },
+  {
+    "id": 48,
+    "name": "Desktop Widgets",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Same-process native WPF floating mini player with play/pause, previous, next and position display; desktop embedding/widgets platform integration pending."
+  },
+  {
+    "id": 49,
+    "name": "Smart Notifications",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Session-only in-app notification center for native notices, playback errors, recovery and Connect state, deduplication and clear; OS push and release alerts pending."
+  },
+  {
+    "id": 50,
+    "name": "Auralith Extensions",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Versioned declarative local theme packages with allowlisted settings, import/remove/apply and explicit confirmation. No arbitrary executable provider plugins or marketplace."
+  },
+  {
+    "id": 51,
+    "name": "Auralith Handoff",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Server-confirmed pause/seek/play for the same recording already loaded on compatible devices; no queue transfer or automatic track resolution yet."
+  },
+  {
+    "id": 52,
+    "name": "QR Connect",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Locally generated QR for HTTPS Web pairing; Android/iOS accept pasted invite links. Native camera scanning and deployed relay tests pending."
+  },
+  {
+    "id": 53,
+    "name": "Live Activities",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "ActivityKit opt-in display with WidgetKit extension, real title/play state/time and stale expiry. Simulator build and signed iPhone test pending; not interactive playback controls."
+  },
+  {
+    "id": 54,
+    "name": "Home Widgets",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Android service-backed home widget plus iOS WidgetKit informational home widget via opt-in App Group snapshot. iOS refresh is best effort; signed provisioning and device tests pending, direct iOS widget playback controls not implemented."
+  },
+  {
+    "id": 55,
+    "name": "Lock Screen Player",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Native media session and now-playing commands; physical device verification pending."
+  },
+  {
+    "id": 56,
+    "name": "Gym Mode",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Simplified large controls for local mobile playback; advanced training features pending."
+  },
+  {
+    "id": 57,
+    "name": "Car Mode",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Large controls UI only; not CarPlay or Android Auto and not intended for interaction while driving."
+  },
+  {
+    "id": 58,
+    "name": "Watch Remote",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Native watchOS companion using WatchConnectivity, opt-in reachable phone commands and state context, no standalone playback. Build/sign/install verification pending."
+  },
+  {
+    "id": 59,
+    "name": "Offline Library",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Local authorized files and durable imported libraries; no unauthorized streaming downloads."
+  },
+  {
+    "id": 60,
+    "name": "Battery Saver",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Desktop experience initial slice; device/performance validation pending."
+  },
+  {
+    "id": 61,
+    "name": "Smart Cache",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Explicit bounded offline preparation for queue/favorites from local or NAS source files; no automatic deletion or streaming download."
+  },
+  {
+    "id": 62,
+    "name": "Cloud Taste DNA",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Explicit account-scoped top-three artist snapshot with revision checks, desktop session-only application and Web viewer; mobile recommendations pending."
+  },
+  {
+    "id": 63,
+    "name": "Device Priority",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Persistent account-scoped preferred device, desktop pin and Web initial/fallback selection; no automatic playback routing. Native UI pending."
+  },
+  {
+    "id": 64,
+    "name": "Private Listening",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Desktop and native mobile private mode suppresses app session/history writes and Connect player sharing; iOS disables Live Activity/Watch, Android hides app widget. System Android media metadata and provider network requests are not hidden."
+  },
+  {
+    "id": 65,
+    "name": "Universal Music Link",
+    "status": "implementation-preview",
+    "acceptance": "Real functionality, platform-specific integration where supported, regression test and device verification; no placeholder or claim of completion.",
+    "notes": "Strict YouTube/YouTube Music track URLs resolved only against exact catalog identity; supported public playlist links. Spotify/Apple exact resolution pending."
+  }
+]

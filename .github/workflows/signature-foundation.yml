@@ -1,0 +1,93 @@
+name: Auralith Signature foundation
+on:
+  workflow_dispatch:
+  push:
+    branches: ['development/0.2.0']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check Auralith/ui/connect-preview.js
+          node --check Auralith/ui/signature-audio.js
+          node --check Auralith/ui/signature-timeline.js
+          node --check Auralith/ui/signature-visual.js
+          node --check Auralith/ui/signature-recovery.js
+          node --check Auralith/ui/signature-notifications.js
+          node --check ecosystem/connect/web/app.js
+          node ecosystem/connect/web-control-test.js
+          node ecosystem/connect/test.js
+          node --check ecosystem/connect/web/player.js
+          node ecosystem/connect/player-test.js
+          node ecosystem/connect/persistence-test.js
+          node ecosystem/connect/backup-test.cjs
+          node ecosystem/connect/managed-test.cjs
+          node ecosystem/release/collect-ci-test.cjs
+          node ecosystem/distribution/private-draft-test.cjs
+          node ecosystem/connect/library-merge-test.js
+          node ecosystem/connect/library-edit-test.js
+          node ecosystem/connect/target-test.js
+          node ecosystem/connect/recovery-test.js
+          node ecosystem/connect/handoff-test.js
+          node ecosystem/connect/taste-test.js
+          node ecosystem/connect/priority-test.js
+          node ecosystem/connect/listening-test.js
+          node ecosystem/connect/queue-share-test.js
+          node ecosystem/connect/signup-test.js
+          node --check Auralith/ui/signature-queue-share.js
+          node --check Auralith/ui/signature-update.js
+          node ecosystem/intelligence-test.js
+          node ecosystem/experience-test.js
+          node ecosystem/links-test.js
+          node ecosystem/lyrics-test.js
+          node ecosystem/extensions-test.js
+          node ecosystem/release/readiness-test.js
+          node ecosystem/release/readiness.js --report
+          node -e "const r=require('./ecosystem/roadmap.json');if(r.length!==65||new Set(r.map(x=>x.id)).size!==65)process.exit(1)"
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify private relay container
+        working-directory: ecosystem/connect
+        run: bash deploy/smoke-test.sh
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          foreach ($script in @('resize-test.js','taste-test.js','widget-test.js','headset-test.js','alpha-test.js','fusion-test.js','opentune-test.js','performance-test.js')) { node "tests/$script" }
+          dotnet build Auralith/Auralith.csproj -c Release
+          if (!(Test-Path Auralith/bin/Release/net8.0-windows10.0.19041.0/AuralithSignaturePreview.dll) -and !(Get-ChildItem Auralith/bin/Release -Recurse -Filter AuralithSignaturePreview.dll)) { throw 'Preview identity missing' }
+  archive:
+    runs-on: ubuntu-latest
+    # GitHub requires write-scope to read unpublished draft release metadata.
+    # This job only performs GET requests; it never creates, edits or publishes a release.
+    permissions:
+      contents: write
+    steps:
+      - name: Verify permanent private stable archive and branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/git/ref/heads/stable/0.1.9" --jq .object.sha | grep -Fx '6ce88949f13cbd6adaf8af6a3d7bb63a5b4a3e97'
+          gh api "repos/$GH_REPO/releases/472961122" | jq -e '.draft == true and .target_commitish == "6ce88949f13cbd6adaf8af6a3d7bb63a5b4a3e97" and any(.assets[]; .name == "AuralithFullSetup.exe" and .size == 279567360 and .digest == "sha256:c533fa009346778a2a265be71c0e84f7515c7f63ba70ab8b84b1d781f2effa69")'

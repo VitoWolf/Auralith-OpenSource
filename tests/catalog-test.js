@@ -1,0 +1,1 @@
+const fs=require('fs');const assert=require('assert');const html=fs.readFileSync('Auralith/ui/index.html','utf8');const ui=fs.readFileSync('Auralith/ui/opentune.js','utf8');assert(html.includes('opentune.js'));assert(!html.includes('catalog.js'));assert(!ui.includes('Audius'));assert(!ui.includes('Jamendo'));console.log('PASS legacy Audius/Jamendo Music Hub removed');

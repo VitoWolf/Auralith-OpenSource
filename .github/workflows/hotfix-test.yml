@@ -1,0 +1,119 @@
+name: Auralith Full - Windows test installer
+
+on:
+  push:
+    branches: ['edition/full']
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: auralith-full-test
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+      - name: Run existing and new UI regression tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          node tests/resize-test.js
+          if ($LASTEXITCODE -ne 0) { throw 'Resize routing regression failed' }
+          node tests/taste-test.js
+          if ($LASTEXITCODE -ne 0) { throw 'Taste recommendation regression failed' }
+          node --check Auralith/ui/sidebar-full.js
+          if ($LASTEXITCODE -ne 0) { throw 'Sidebar syntax failed' }
+          node --check Auralith/ui/liquid-full.js
+          if ($LASTEXITCODE -ne 0) { throw 'Liquid UI syntax failed' }
+          foreach ($script in @('widget-test.js','headset-test.js','alpha-test.js','fusion-test.js','opentune-test.js','performance-test.js')) {
+            node "tests/$script"
+            if ($LASTEXITCODE -ne 0) { throw "Regression failed: $script" }
+          }
+      - name: Compile updated Windows host only
+        shell: pwsh
+        run: |
+          dotnet publish Auralith/Auralith.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o host
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path host/AuralithFull.exe)) { throw 'Windows host compilation failed' }
+          $version = ([System.Reflection.AssemblyName]::GetAssemblyName((Resolve-Path host/AuralithFull.dll).Path)).Version.ToString(3)
+          if ($version -ne '0.1.9') { throw "Unexpected host version $version" }
+      - name: Download already-tested 0.1.1 payload
+        uses: actions/download-artifact@v4
+        with:
+          name: Auralith-candidate-47801239132
+          run-id: 47801239132
+          github-token: ${{ github.token }}
+          path: base
+      - name: Verify previous package and reuse OpenTune
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $line = Get-Content base/SHA256SUMS.txt | Where-Object { $_ -match 'Auralith-Windows-x64.zip$' } | Select-Object -First 1
+          if (!$line) { throw 'Previous payload checksum not found' }
+          $expected = ($line -split '\s+')[0]
+          $actual = (Get-FileHash base/Auralith-Windows-x64.zip -Algorithm SHA256).Hash
+          if ($actual -ne $expected) { throw 'Previous payload checksum mismatch' }
+          Expand-Archive base/Auralith-Windows-x64.zip -DestinationPath base/payload -Force
+          $engine = 'base/payload/engine/OpenTune/OpenTune.exe'
+          if (!(Test-Path $engine)) { throw 'Tested OpenTune engine missing' }
+          $engineHash = (Get-FileHash $engine -Algorithm SHA256).Hash
+          robocopy host dist/Auralith /E /NFL /NDL /NJH /NJS /NP
+          if ($LASTEXITCODE -gt 7) { throw "Host overlay failed: $LASTEXITCODE" }
+          Copy-Item base/payload/engine -Destination dist/Auralith/engine -Recurse -Force
+          $engine = 'dist/Auralith/engine/OpenTune/OpenTune.exe'
+          if ((Get-FileHash $engine -Algorithm SHA256).Hash -ne $engineHash) { throw 'OpenTune engine changed unexpectedly' }
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'dist/Auralith/installed-version.txt'), '0.1.9')
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'dist/Auralith/installed-edition.txt'), 'full')
+          if (Test-Path dist/Auralith/Auralith.exe) { throw 'Legacy host unexpectedly present' }
+          Write-Host "Reused tested engine SHA256 $engineHash"
+          exit 0
+      - name: Real Windows WebView2 functional gate
+        shell: pwsh
+        run: |
+          $env:AURALITH_UI_TEST_REPORT = Join-Path $env:RUNNER_TEMP 'auralith-ui-result.json'
+          Remove-Item $env:AURALITH_UI_TEST_REPORT -ErrorAction SilentlyContinue
+          $app = Start-Process -FilePath (Resolve-Path dist/Auralith/AuralithFull.exe) -WorkingDirectory (Resolve-Path dist/Auralith) -PassThru
+          try {
+            node tests/performance-webview-test.js
+            if ($LASTEXITCODE -ne 0) { throw 'Native UI gate failed' }
+          } finally {
+            if (!$app.HasExited) { $null = $app.CloseMainWindow(); if (!$app.WaitForExit(5000)) { Stop-Process -Id $app.Id -Force } }
+            Remove-Item Env:AURALITH_UI_TEST_REPORT -ErrorAction SilentlyContinue
+          }
+      - name: Package only the test installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Compress-Archive -Path dist/Auralith/* -DestinationPath setup/source.zip -CompressionLevel Optimal -Force
+          Push-Location setup
+          try {
+            go test main.go shortcut_test.go -v
+            if ($LASTEXITCODE -ne 0) { throw 'Windows shortcut regression failed' }
+            go build -trimpath -ldflags '-H=windowsgui -s -w' -o ../dist/AuralithFullSetup.exe main.go
+            if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
+          } finally { Pop-Location }
+          if (!(Test-Path dist/AuralithFullSetup.exe)) { throw 'Installer not generated' }
+          $hash=(Get-FileHash dist/AuralithFullSetup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          Write-Host "Installer SHA256: $hash"
+      - name: Upload test EXE only
+        uses: actions/upload-artifact@v4
+        with:
+          name: AuralithFull-0.1.9-test
+          path: dist/AuralithFullSetup.exe
+          if-no-files-found: error
+          compression-level: 0

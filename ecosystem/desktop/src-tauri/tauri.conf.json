@@ -1,0 +1,33 @@
+{
+  "productName": "Auralith Signature Desktop",
+  "version": "0.2.0",
+  "identifier": "com.auralith.signature.desktop.preview",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [],
+    "withGlobalTauri": false,
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self' blob: https:; connect-src https:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+      "capabilities": [],
+      "assetProtocol": {
+        "enable": false,
+        "scope": []
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb",
+      "app"
+    ],
+    "icon": [
+      "icons/icon.png"
+    ],
+    "createUpdaterArtifacts": false,
+    "category": "Music",
+    "shortDescription": "Independent authorized audio player"
+  }
+}

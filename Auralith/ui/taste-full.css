@@ -1,0 +1,5 @@
+/* Edge-to-edge native window; keep the artwork as the only full-view background. */
+body::after{box-shadow:none!important;border:0!important;border-radius:0!important}
+.taste-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.taste-seeds{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 16px}
+.taste-seeds span{padding:7px 12px;border:1px solid var(--lg-edge);border-radius:18px;background:var(--lg-glass);color:var(--music-light);font-size:12px}

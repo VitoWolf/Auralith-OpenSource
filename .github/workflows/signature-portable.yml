@@ -1,0 +1,137 @@
+name: Auralith Signature Windows portable preview
+on:
+  workflow_dispatch:
+  push:
+    branches: ['development/0.2.0']
+    paths: ['Auralith/**','tests/**','setup-signature/**','ecosystem/connect/**','ecosystem/catalog/**','ecosystem/release/**','.github/workflows/signature-portable.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: auralith-signature-portable
+  cancel-in-progress: true
+jobs:
+  portable:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+      - name: Verify isolation and build host
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          $code=Get-Content Auralith/Program.cs -Raw
+          if ($code.Contains('"AuralithFull"') -or !$code.Contains('"AuralithSignaturePreview","Data"') -or !$code.Contains('AuralithSignaturePreview-CurrentUser')) { throw 'Unsafe shared identity' }
+          dotnet publish Auralith/Auralith.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o preview
+          if (!(Test-Path preview/AuralithSignaturePreview.exe) -or (Test-Path preview/AuralithFull.exe)) { throw 'Preview executable identity invalid' }
+          $version=([System.Reflection.AssemblyName]::GetAssemblyName((Resolve-Path preview/AuralithSignaturePreview.dll).Path)).Version.ToString(3)
+          if ($version -ne '0.2.0') { throw 'Preview version invalid' }
+      - name: Retrieve tested OpenTune engine
+        uses: actions/download-artifact@v4
+        with:
+          name: Auralith-candidate-47801239132
+          run-id: 47801239132
+          github-token: ${{ github.token }}
+          path: base
+      - name: Verify and copy engine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $line=Get-Content base/SHA256SUMS.txt | Where-Object { $_ -match 'Auralith-Windows-x64.zip$' } | Select-Object -First 1
+          if (!$line) { throw 'Base checksum missing' }
+          if ((Get-FileHash base/Auralith-Windows-x64.zip -Algorithm SHA256).Hash -ne ($line -split '\s+')[0]) { throw 'Base checksum mismatch' }
+          Expand-Archive base/Auralith-Windows-x64.zip -DestinationPath base/payload
+          Copy-Item base/payload/engine -Destination preview/engine -Recurse
+          if ((Get-FileHash preview/engine/OpenTune/OpenTune.exe -Algorithm SHA256).Hash -ne '01B657DA780126C243AA8E3ECC925387B92469B140D9AC42362A56D7A395A656') { throw 'Unexpected engine' }
+          [IO.File]::WriteAllText((Join-Path (Get-Location) 'preview/installed-version.txt'),'0.2.0')
+          [IO.File]::WriteAllText((Join-Path (Get-Location) 'preview/installed-edition.txt'),'signature-preview')
+          [IO.File]::WriteAllText((Join-Path (Get-Location) 'preview/installed-build.txt'),'${{ github.sha }}')
+      - name: Bundle private Connect runtime before native test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Copy-Item ecosystem/connect -Destination preview/ConnectRelay -Recurse
+          $node=(Get-Command node.exe -ErrorAction Stop).Source
+          $nodeLicense=Join-Path (Split-Path $node) 'LICENSE'
+          if (!(Test-Path $nodeLicense)) { throw 'Node runtime license missing' }
+          New-Item -ItemType Directory -Force preview/ConnectRuntime | Out-Null
+          Copy-Item $node preview/ConnectRuntime/node.exe
+          Copy-Item $nodeLicense preview/ConnectRuntime/LICENSE
+          & preview/ConnectRuntime/node.exe --version
+          if ($LASTEXITCODE -ne 0) { throw 'Bundled runtime failed' }
+      - name: Real WebView2 regression and Connect UI
+        shell: pwsh
+        run: |
+          $env:AURALITH_UI_TEST_REPORT=Join-Path $env:RUNNER_TEMP 'signature-ui.json'
+          Remove-Item $env:AURALITH_UI_TEST_REPORT -ErrorAction SilentlyContinue
+          $app=Start-Process (Resolve-Path preview/AuralithSignaturePreview.exe) -WorkingDirectory (Resolve-Path preview) -PassThru
+          try { node tests/performance-webview-test.js; if ($LASTEXITCODE -ne 0) { throw 'Native UI gate failed' } }
+          finally { if (!$app.HasExited) { $null=$app.CloseMainWindow(); if (!$app.WaitForExit(5000)) { Stop-Process -Id $app.Id -Force } }; Remove-Item Env:AURALITH_UI_TEST_REPORT -ErrorAction SilentlyContinue }
+      - name: Build and verify isolated Signature installer (internal only)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          Compress-Archive -Path preview/* -DestinationPath setup-signature/source.zip -CompressionLevel Optimal -Force
+          Push-Location setup-signature
+          try {
+            go test main.go installer_test.go -v
+            go build -trimpath -ldflags '-H=windowsgui -s -w' -o ../AuralithSignaturePreviewSetup.exe main.go
+          } finally { Pop-Location }
+          if (!(Test-Path AuralithSignaturePreviewSetup.exe)) { throw 'Signature installer missing' }
+      - name: Archive tested Windows installer in unpublished private draft
+        if: success() && contains(github.event.head_commit.message, '[windows-draft]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force private-package | Out-Null
+          Copy-Item AuralithSignaturePreviewSetup.exe private-package/
+          $hash=(Get-FileHash private-package/AuralithSignaturePreviewSetup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  AuralithSignaturePreviewSetup.exe" | Set-Content -Encoding ascii private-package/INSTALLER-SHA256.txt
+          $env:GITHUB_SHA | Set-Content -Encoding ascii private-package/COMMIT.txt
+          node ecosystem/distribution/private-draft.cjs windows private-package
+          if ($LASTEXITCODE -ne 0) { throw 'Private archive failed' }
+      - name: Package portable preview and installer
+        if: success() && !contains(github.event.head_commit.message, '[windows-draft]') && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows-validation]'))
+        shell: pwsh
+        run: |
+          @'
+          Auralith Signature Preview 0.2.0
+          Extract this complete ZIP to a new folder. Run AuralithSignaturePreview.exe.
+          Optional isolated installer: AuralithSignaturePreviewSetup.exe. No stable upgrade. Data: %LOCALAPPDATA%\AuralithSignaturePreview\Data
+          Connect: choose Attiva Connect su questo PC; the bundled Node runtime starts a loopback-only relay automatically.
+          Remote devices require a separate reachable HTTPS relay. Data is retained under the isolated Signature Data/Connect directory.
+          Close stable Auralith while testing playback. Do not copy preview data into stable.
+          '@ | Set-Content preview/README-PREVIEW.txt
+          Compress-Archive -Path preview/* -DestinationPath AuralithSignaturePreview-Windows-x64.zip -CompressionLevel Optimal
+          $hash=(Get-FileHash AuralithSignaturePreview-Windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  AuralithSignaturePreview-Windows-x64.zip" | Set-Content SHA256SUMS.txt
+          $setupHash=(Get-FileHash AuralithSignaturePreviewSetup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$setupHash  AuralithSignaturePreviewSetup.exe" | Add-Content SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: success() && !contains(github.event.head_commit.message, '[windows-draft]') && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[windows-validation]'))
+        with:
+          name: Auralith-Signature-Windows-portable-preview
+          path: |
+            AuralithSignaturePreview-Windows-x64.zip
+            AuralithSignaturePreviewSetup.exe
+            SHA256SUMS.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

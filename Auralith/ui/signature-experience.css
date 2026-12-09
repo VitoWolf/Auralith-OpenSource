@@ -1,0 +1,13 @@
+/* Atmospheres are optional. Original Liquid Glass is untouched by default. */
+:root[data-signature-look=midnight]{--lg-ink:#000;--lg-glass:linear-gradient(145deg,#101010,#070707);--lg-edge:color-mix(in srgb,var(--music-light) 19%,#242424);--lg-shadow:0 6px 20px #0005,inset 0 1px 0 #ffffff13}
+:root[data-signature-look=midnight] body:not(.cinema):not(.island) #back{opacity:0!important}
+:root[data-signature-look=aurora] body:not(.cinema):not(.island){background:radial-gradient(ellipse at 12% 18%,color-mix(in srgb,var(--music-light) 18%,#091014),transparent 55%),radial-gradient(ellipse at 85% 85%,color-mix(in srgb,var(--music-color) 25%,#10131c),transparent 60%),#090b0e;background-size:150% 150%}
+:root[data-signature-look=ember] body:not(.cinema):not(.island){background:radial-gradient(ellipse at 20% 85%,color-mix(in srgb,var(--music-color) 35%,#28110b),transparent 56%),radial-gradient(ellipse at 85% 15%,color-mix(in srgb,var(--music-light) 20%,#2b1510),transparent 58%),#0e0909;background-size:150% 150%}
+@keyframes signature-flow{0%,100%{background-position:0 0,100% 100%}50%{background-position:100% 70%,0 10%}}
+:root[data-signature-living=true][data-signature-look=aurora] body.playing:is(.home,.aura):not(.gaming):not(.reduced),:root[data-signature-living=true][data-signature-look=ember] body.playing:is(.home,.aura):not(.gaming):not(.reduced){animation:signature-flow 28s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){body{animation:none!important}}
+.signature-experience{display:grid;gap:12px}.signature-profile-buttons,.signature-looks{display:flex;flex-wrap:wrap;gap:8px}.signature-looks button{border:1px solid var(--lg-edge)}.signature-looks button.selected{border-color:var(--music-light);box-shadow:0 0 12px color-mix(in srgb,var(--music-color) 28%,transparent)}.signature-looks [data-look=aurora]{background:linear-gradient(130deg,#172e3b,#423451)}.signature-looks [data-look=ember]{background:linear-gradient(130deg,#44281b,#30141d)}.signature-looks [data-look=midnight]{background:#050505}
+
+.signature-dashboard-hidden{display:none!important}.signature-dashboard-list{display:grid;gap:6px}.signature-dashboard-row{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid var(--lg-edge)}.signature-dashboard-row span{flex:1}.signature-dashboard-row button:disabled{opacity:.3}
+
+.signature-private-badge{font-size:11px;border:1px solid var(--lg-edge);padding:5px 8px;border-radius:9px;color:var(--music-light);white-space:nowrap}.signature-private-badge[hidden]{display:none!important}

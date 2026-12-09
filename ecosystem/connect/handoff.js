@@ -1,0 +1,19 @@
+'use strict';
+const {randomUUID}=require('node:crypto');
+const validMediaKey=k=>typeof k==='string'&&(/^(?:opentune:[A-Za-z0-9_-]{11}|local-sha256:[a-f0-9]{64})$/.test(k));
+function createHandoff(now=Date.now){
+ const active=new WeakMap(),terminal=new Set(['complete','failed']);
+ const fresh=d=>!!d?.state&&now()-d.seen<12000&&now()-d.stateAt<12000;
+ function view(a){const h=active.get(a);if(!h)return null;if(terminal.has(h.status)&&now()-h.finished>60000){active.delete(a);return null}return {id:h.id,source:h.source,target:h.target,status:h.status,position:h.position,reason:h.reason||''}}
+ function involves(a,id){const h=active.get(a);return !!h&&!terminal.has(h.status)&&(h.source===id||h.target===id)}
+ function remove(a,h){for(const d of a.devices.values())d.commands=d.commands.filter(c=>c.handoffId!==h.id)}
+ function end(a,h,status,reason=''){remove(a,h);h.status=status;h.reason=reason;h.finished=now()}
+ function queue(a,h,target,action,value,status){if(!target||target.commands.length>=30){end(a,h,'failed','Coda remota non disponibile');return}remove(a,h);const id=randomUUID();h.status=status;h.commandId=id;h.seq=target.stateSeq;h.acked=false;h.deadline=now()+15000;target.commands.push({id,action,value,expectedKey:h.key,handoffId:h.id,sender:h.source,expires:h.deadline})}
+ function advance(a){const h=active.get(a);if(!h||terminal.has(h.status))return;const s=a.devices.get(h.source),t=a.devices.get(h.target);if(now()>=h.deadline){end(a,h,'failed','Timeout del player');return}if(!fresh(s)||!fresh(t)||s.state.mediaKey!==h.key||t.state.mediaKey!==h.key){end(a,h,'failed','Brano o dispositivo non più disponibile');return}if(h.status==='pausing-source'){if(t.state.playing){end(a,h,'failed','Il player di destinazione non è più in pausa');return}if(h.acked&&s.stateSeq>h.seq&&!s.state.playing){h.position=s.state.position;queue(a,h,t,'seek',Math.min(h.position,t.state.duration),'seeking-target')}}else if(h.status==='seeking-target'){if(s.state.playing||t.state.playing){end(a,h,'failed','Riproduzione modificata durante il trasferimento');return}if(h.acked&&t.stateSeq>h.seq&&Math.abs(t.state.position-Math.min(h.position,t.state.duration))<=2){queue(a,h,t,'play',undefined,'starting-target')}}else if(h.status==='starting-target'){if(s.state.playing){end(a,h,'failed','Il player di origine ha ripreso l’ascolto');return}if(h.acked&&t.stateSeq>h.seq&&t.state.playing&&Math.abs(t.state.position-Math.min(h.position,t.state.duration))<=10)end(a,h,'complete')}}
+ function start(a,s,target){advance(a);const old=active.get(a);if(old&&!terminal.has(old.status))return {ok:false,error:'handoff in progress'};const t=a.devices.get(target);if(!t||s===t||!fresh(s)||!fresh(t)||!s.state.playing||t.state.playing||!validMediaKey(s.state.mediaKey)||s.state.mediaKey!==t.state.mediaKey||s.state.duration<=0||Math.abs(s.state.duration-t.state.duration)>3||s.state.position>=s.state.duration-2||s.commands.length||t.commands.length)return {ok:false,error:'same recording must be loaded on both devices, target paused, queues idle'};const h={id:randomUUID(),source:s.id,target:t.id,key:s.state.mediaKey,status:'pausing-source',position:s.state.position};active.set(a,h);queue(a,h,s,'pause',undefined,'pausing-source');return {ok:true,handoff:view(a)}}
+ function ack(a,c,status){const h=active.get(a);if(!h||terminal.has(h.status)||h.commandId!==c.id||c.handoffId!==h.id)return;if(status==='rejected'){end(a,h,'failed','Comando rifiutato dal player');return}h.acked=true;advance(a)}
+ function cancel(a,id,transfer){const h=active.get(a);if(!h||terminal.has(h.status)||h.source!==id||h.id!==transfer)return false;end(a,h,'failed','Annullato dall’utente');return true}
+ function reset(a){const h=active.get(a);if(h){remove(a,h);active.delete(a)}}
+ return {view,involves,start,advance,ack,cancel,reset};
+}
+module.exports={createHandoff,validMediaKey};

@@ -1,0 +1,51 @@
+name: Auralith Signature macOS and Linux
+on:
+  workflow_dispatch:
+  push:
+    branches: ['development/0.2.0']
+    paths: ['ecosystem/desktop/**','ecosystem/connect/web/**','ecosystem/catalog/**','ecosystem/release/**','Auralith/ui/auralith.png','.github/workflows/signature-desktop.yml']
+permissions:
+  contents: read
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux
+            bundle: deb
+          - os: macos-latest
+            platform: macos
+            bundle: app
+    name: desktop-${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux WebView dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - name: Verify shared player and embedded assets
+        run: |
+          node ecosystem/connect/player-test.js
+          node ecosystem/desktop/prepare-test.cjs
+      - name: Compile desktop application and internal package
+        working-directory: ecosystem/desktop
+        run: |
+          npx --yes --package @tauri-apps/cli@2.13.0 tauri icon ../../Auralith/ui/auralith.png
+          npx --yes --package @tauri-apps/cli@2.13.0 tauri build --bundles ${{ matrix.bundle }}
+      - name: Verify package exists
+        working-directory: ecosystem/desktop
+        shell: bash
+        run: |
+          if [ "${{ matrix.platform }}" = linux ]; then
+            test -n "$(find src-tauri/target/release/bundle/deb -name '*.deb' -type f -print -quit)"
+          else
+            test -n "$(find src-tauri/target/release/bundle/macos -name '*.app' -type d -print -quit)"
+          fi

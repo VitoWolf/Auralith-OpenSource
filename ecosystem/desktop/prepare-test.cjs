@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{prepare}=require('./prepare.cjs');
+const {dist,html,assets}=prepare();
+assert.match(html,/data-desktop="true"/);assert.match(html,/id="audio"/);assert.match(html,/id="catalog-file"/);assert.match(html,/id="sleep-start"/);assert.match(html,/id="offline-list"/);
+assert.doesNotMatch(html,/rel="manifest"|href="\/"|(?:src|href)="https?:/);
+assert.match(html,/name="referrer" content="no-referrer"/);
+assert.deepEqual(fs.readdirSync(dist).sort(),['index.html',...assets].sort());
+const web=path.join(__dirname,'../connect/web');
+for(const asset of assets)assert.deepEqual(fs.readFileSync(path.join(dist,asset)),fs.readFileSync(path.join(web,asset)),asset);
+const config=JSON.parse(fs.readFileSync(path.join(__dirname,'src-tauri/tauri.conf.json'),'utf8'));
+assert.equal(config.identifier,'com.auralith.signature.desktop.preview');assert.equal(config.app.withGlobalTauri,false);
+assert.deepEqual(config.app.security.capabilities,[]);assert.match(config.app.security.csp,/connect-src https:/);assert.match(config.app.security.csp,/media-src 'self' blob: https:/);
+assert.equal(config.app.security.assetProtocol.enable,false);assert.equal(config.bundle.createUpdaterArtifacts,false);
+console.log('PASS desktop asset isolation, no external navigation links, shared player and least-privilege configuration');

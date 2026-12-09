@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp" android:background="@drawable/auralith_widget_background">
+<TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Auralith" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="end"/>
+<TextView android:id="@+id/widget_artist" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Apri il player" android:textColor="#C5C4D8" android:textSize="12sp" android:singleLine="true" android:ellipsize="end"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+<Button android:id="@+id/widget_previous" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:text="◀◀" android:contentDescription="Brano precedente" android:textSize="12sp"/>
+<Button android:id="@+id/widget_play" android:layout_width="0dp" android:layout_weight="1.3" android:layout_height="40dp" android:text="Play" android:textSize="12sp"/>
+<Button android:id="@+id/widget_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="40dp" android:text="▶▶" android:contentDescription="Brano successivo" android:textSize="12sp"/>
+</LinearLayout></LinearLayout>

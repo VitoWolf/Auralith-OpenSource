@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');const p=require('../Auralith/ui/taste-full.js');const now=Date.parse('2026-12-07T10:00:00Z');const h=(artist,count,days=0)=>({artist,count,at:new Date(now-days*86400000).toISOString()});
+assert.deepEqual(p.profile([h('Don Toliver',8),h('Travis Scott',6),h('Max Pezzali',1,100),h('Kendrick Lamar',5)],[],now).map(x=>x.label),['Don Toliver','Travis Scott','Kendrick Lamar']);
+assert.equal(p.profile([h('Artista italiano',9),h('Altro artista',1)],[],now)[0].label,'Artista italiano');
+assert.deepEqual(p.profile([],[{label:'rap italiano',count:3,at:now}],now).map(x=>x.label),['rap italiano']);
+assert.equal(p.profile([],[{label:'pop',count:1,at:now}],now).length,0);
+assert.deepEqual(p.artistTracks([{id:'a',artist:'Don Toliver'},{id:'a',artist:'Don Toliver'},{id:'b',artist:'Don Toliver & Travis Scott'},{id:'c',artist:'Max Pezzali'}],'Don Toliver').map(x=>x.id),['a','b']);
+assert.deepEqual(p.matchingMixes([{kind:'playlist',browseId:'a',title:'Don Toliver Mix'},{kind:'playlist',browseId:'b',title:'Generic Mix'},{kind:'album',browseId:'c',title:'Don Toliver'}],'Don Toliver').map(x=>x.browseId),['a']);
+assert.deepEqual(p.collectionTracks([{id:'a'},{id:'b'},{id:'b'}],new Set(['a'])).map(x=>x.id),['b']);
+console.log('PASS profile recency, repeated searches, artist filtering, mix relevance, deduplication');
+assert.deepEqual(p.releaseAlbums([{kind:'album',browseId:'a',title:'A',subtitle:'Album • Artist • 2026'},{kind:'album',browseId:'b',title:'B',subtitle:'Album • Other • 2026'},{kind:'album',browseId:'c',title:'C',subtitle:'Album • Artist • 2024'},{kind:'album',browseId:'d',title:'D',subtitle:'Artist'}],'Artist',2026).map(x=>x.browseId),['a']);assert.deepEqual(p.relatedArtists([{id:'1',artist:'Seed',artistId:'UCseed123456789'},{id:'2',artist:'Other',artistId:'UCother123456789'},{id:'3',artist:'Other',artistId:'UCother123456789'},{id:'4',artist:'Missing'}],'Seed').map(x=>[x.title,x.count]),[['Other',2]]);console.log('PASS release year/artist evidence and mix co-occurrence');
