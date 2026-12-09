@@ -86,3 +86,24 @@ Auralith includes the OpenTune desktop and shared-core source as a Git submodule
 Auralith Signature Windows QR rendering uses [QRCoder](https://github.com/codebude/QRCoder), version 1.6.0, by Raffael Herrmann and contributors, under the MIT license. Package license: https://www.nuget.org/packages/QRCoder/1.6.0 .
 
 The macOS/Linux desktop preview uses [Tauri 2](https://github.com/tauri-apps/tauri), licensed MIT OR Apache-2.0, and the platform system WebView. Exact transitive dependency inventory and notices must be retained from the reviewed release lockfile before distribution.
+
+
+## ViVi Music Android preview
+
+The optional Android ViVi integration is based on [ViVi Music 7.0.4](https://github.com/vivizzz007/vivi-music/tree/f2637c362391a732e11db148bbd1e0f34cd157f4), by the ViVi Music contributors, at commit `f2637c362391a732e11db148bbd1e0f34cd157f4`. Its [GPL-3.0 license](https://github.com/vivizzz007/vivi-music/blob/f2637c362391a732e11db148bbd1e0f34cd157f4/LICENSE) and original copyright notices remain applicable. The source pin and build overlay are in `ecosystem/android-vivi/`. Auralith is an independent derivative, not an official ViVi release.
+
+The inherited JioSaavn streaming, search and decoding implementation originates from ViVi Music. See the upstream [reuse guidelines](https://github.com/vivizzz007/vivi-music/blob/f2637c362391a732e11db148bbd1e0f34cd157f4/rules.md). Before any APK distribution, verify the required in-app credit “JioSaavn (via vivimusic)” and source attribution. Do not copy or redistribute any separately restricted proprietary module without permission. Review the exact pinned source and dependencies rather than assuming that a top-level license covers every asset. Preserve complete corresponding modified source for any released binary.
+
+## Additional direct dependencies
+
+The Windows project declares the following NuGet packages. These are separate dependencies, not relicensed by Auralith:
+
+- [System.Security.Cryptography.ProtectedData 8.0.0](https://www.nuget.org/packages/System.Security.Cryptography.ProtectedData/8.0.0)
+- [TagLibSharp 2.3.0](https://www.nuget.org/packages/TagLibSharp/2.3.0)
+- [HidSharp 2.1.0](https://www.nuget.org/packages/HidSharp/2.1.0)
+- [NAudio 2.2.1](https://www.nuget.org/packages/NAudio/2.2.1)
+- [Microsoft.Web.WebView2 1.0.2903.40](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.2903.40)
+
+The Android local-player preview uses AndroidX Media3 1.5.1. The iOS/watchOS preview uses Apple platform SDKs. The macOS/Linux preview uses Tauri 2. Review exact resolved dependencies, SDK redistribution terms (especially WebView2), license compatibility, copyright notices and corresponding source obligations before distributing any built package.
+
+See [source publication review](docs/SOURCE-PUBLICATION-REVIEW.md) for the scope and limitations of the review.
